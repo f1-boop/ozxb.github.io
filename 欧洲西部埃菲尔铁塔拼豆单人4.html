@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>欧洲西部：拼豆艺术之旅 | 埃菲尔铁塔工坊</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #2b5e3b 0%, #1e3a2f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, 'Poppins', sans-serif;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: #fef7e0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,245,200,0.6) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 64px 64px 48px 48px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,200,0.8);
+            overflow: hidden;
+        }
+
+        .start-screen {
+            background: #ffefc0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 560px;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .start-screen h1 {
+            font-size: 2.8rem;
+            color: #c2492d;
+            text-shadow: 4px 4px 0 #ffcd94;
+            margin-bottom: 1rem;
+        }
+
+        .start-screen .sub {
+            font-size: 1.2rem;
+            background: #f5e2b0;
+            padding: 8px 20px;
+            border-radius: 60px;
+            color: #7a4316;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .start-btn {
+            background: #f5a623;
+            border: none;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 16px 40px;
+            border-radius: 60px;
+            color: #2d2b1f;
+            box-shadow: 0 10px 0 #b4621a;
+            cursor: pointer;
+            transition: 0.07s linear;
+            font-family: inherit;
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 5px 0 #b4621a;
+        }
+
+        .game-main {
+            display: none;
+            padding: 20px 16px 32px;
+        }
+
+        .art-area {
+            background: #e2cf9e;
+            border-radius: 48px;
+            padding: 15px;
+            box-shadow: inset 0 0 0 3px #fbf5e0, 0 10px 20px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .canvas-wrapper {
+            display: flex;
+            justify-content: center;
+            background: #cfb87c;
+            border-radius: 32px;
+            padding: 10px;
+            position: relative;
+        }
+
+        #imageContainer {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        #originalImage, #ironedImage {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        #originalImage {
+            background: #e9dbba;
+        }
+
+        #ironedImage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 白色遮罩层 */
+        #whiteCover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            transition: clip-path 0.6s ease;
+            clip-path: inset(0 0 0 0);
+            pointer-events: none;
+        }
+
+        .quiz-area {
+            background: #fff7e8;
+            border-radius: 48px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+            margin-top: 8px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            border-bottom: 2px dashed #ffc28c;
+            padding-bottom: 8px;
+            gap: 8px;
+        }
+
+        .q-counter {
+            background: #c2492d;
+            color: #ffefcf;
+            border-radius: 40px;
+            padding: 4px 16px;
+            font-weight: bold;
+        }
+
+        .q-text {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #3b2a1f;
+            margin: 12px 0 10px;
+            line-height: 1.3;
+            text-align: center;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 20px 0 8px;
+        }
+
+        .opt-btn {
+            background: #f2e2bc;
+            border: 2px solid #daa55a;
+            padding: 12px 8px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s ease;
+            font-family: inherit;
+            color: #3d2a18;
+            text-align: center;
+        }
+
+        .opt-btn:hover {
+            background: #ffdc97;
+            transform: scale(0.98);
+        }
+
+        .toast-msg {
+            background: #2c2b26d9;
+            backdrop-filter: blur(6px);
+            color: #fff0bb;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            text-align: center;
+            font-weight: 500;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .iron-overlay {
+            position: fixed;
+            pointer-events: none;
+            z-index: 200;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .iron-icon {
+            position: absolute;
+            font-size: 58px;
+            filter: drop-shadow(2px 6px 8px rgba(0,0,0,0.4));
+            transition: left 0.02s linear;
+            left: -80px;
+            top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c2492d;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .iron-icon img {
+            width: 90px;
+            height: 90px;
+            display: block;
+            filter: drop-shadow(2px 6px 8px rgba(0,0,0,0.4));
+        }
+
+        .progress-badge {
+            background: #e0b07f;
+            border-radius: 32px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #2d2b1c;
+        }
+
+        /* 新增：功能按钮 */
+        .func-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .func-btn {
+            background: #f5a623;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        /* 题目查询弹窗 */
+        .quiz-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .quiz-box {
+            background: #fff7e8;
+            width: 90%; max-width: 700px;
+            max-height: 80vh;
+            border-radius: 24px;
+            padding: 24px;
+            overflow-y: auto;
+        }
+        .quiz-item {
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .quiz-item h4 {
+            color: #c2492d;
+            margin: 0 0 6px;
+        }
+        .quiz-item p {
+            margin: 4px 0;
+            font-size: 0.95rem;
+        }
+        .close-btn {
+            background: #c2492d;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            margin-top: 16px;
+            cursor: pointer;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 16px;
+            color: #b2905c;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div id="startScreen" class="start-screen">
+        <h1>🗼 欧洲西部<br>拼豆艺术之旅</h1>
+        <div class="sub">🎨 埃菲尔铁塔 · 像素工坊</div>
+        <button class="start-btn" id="startBtn">✨ 开始制作 ✨</button>
+        <div style="margin-top: 40px; font-size: 0.8rem; color: #976b3a;">🎧 戴上耳机，感受拼豆落位与熨烫音效</div>
+    </div>
+
+    <div id="gameMain" class="game-main">
+        <div class="art-area">
+            <div class="canvas-wrapper">
+                <div id="imageContainer">
+                    <img id="originalImage" 
+                         src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/83bd097b700a42da8918e4c45413c92f.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=2026041123431584F50F43460BD09DC21B&rrcfp=8a172a1a&x-expires=1776526995&x-signature=XOg3LA%2FBqo0Quq8rSf6mdkPh32k%3D" 
+                         alt="埃菲尔铁塔拼豆原图">
+                    <img id="ironedImage" 
+                         src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/34c1f3755cd64233bfe3f2f37bc283f7.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=2026041123431584F50F43460BD09DC21B&rrcfp=8a172a1a&x-expires=1776526995&x-signature=5cD%2FHziinDAOJNkMBz5SAz5oISY%3D" 
+                         alt="埃菲尔铁塔熨烫后效果图">
+                    <div id="whiteCover"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-area">
+            <div class="question-header">
+                <span class="q-counter" id="questionCounter">第1 / 8题</span>
+                <span class="progress-badge" id="progressBadge">⭐ 拼豆进度: 0/8</span>
+            </div>
+            <div class="q-text" id="questionText">加载题目中...</div>
+            <div class="options" id="optionsContainer"></div>
+            <div id="toastMessage" class="toast-msg">✨ 点击选项，用知识点亮铁塔拼豆！</div>
+        </div>
+
+        <!-- 新增：功能按钮 -->
+        <div class="func-bar">
+            <button class="func-btn" id="resetBtn">🔄 重新开始</button>
+            <button class="func-btn" id="reviewBtn">📖 题目查询</button>
+        </div>
+
+        <footer>🎮 每答对一题，解锁1/8拼豆 | 集满8颗艺术之星✨触发熨烫仪式</footer>
+    </div>
+</div>
+
+<!-- 题目查询弹窗 -->
+<div class="quiz-modal" id="quizModal">
+    <div class="quiz-box" id="quizBox"></div>
+</div>
+
+<div id="ironOverlay" class="iron-overlay" style="display: none;">
+    <div class="iron-icon" id="ironIcon">
+        <img src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/2fc437d916f140658320e9acdbb0f2d9.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&rcl=202604112352546CDD57A9F16D3E2476A1&rrcfp=8a172a1a&x-expires=1776527574&x-signature=%2FMwU570HtIdnXmrDPhGD15LDzxM%3D" 
+             alt="可爱黄色熨斗">
+        <span>开始熨烫</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const QUESTIONS = [
+            { text: "🌱 在欧洲西部，被称为“绿色金子”的是？", options: ["油菜", "牧草", "小麦", "玉米"], correct: 1, hint: "欧洲西部温带海洋性气候适合多汁牧草生长，畜牧业发达，牧草被称为“绿色金子”。" },
+            { text: "⛰️ 欧洲西部的地形主要以什么为主？", options: ["山地", "平原", "高原", "盆地"], correct: 1, hint: "欧洲西部地势低平，平原广阔，如西欧平原、波德平原。" },
+            { text: "☁️ 欧洲西部最典型的气候类型是什么？", options: ["地中海气候", "温带海洋性气候", "温带大陆性气候", "寒带气候"], correct: 1, hint: "受西风和北大西洋暖流影响，全年温和湿润，是温带海洋性气候。" },
+            { text: "🏭 欧洲西部经济发展水平的特点是？", options: ["发展中国家集中", "农业为主", "发达国家集中", "工业落后"], correct: 2, hint: "欧洲西部大多数国家属于发达国家，如德国、法国、英国。" },
+            { text: "🗼 著名的埃菲尔铁塔位于哪个国家的首都？", options: ["英国伦敦", "德国柏林", "法国巴黎", "意大利罗马"], correct: 2, hint: "埃菲尔铁塔是巴黎乃至法国的标志，位于法国巴黎。" },
+            { text: "🌍 欧洲西部旅游业极其发达，下列哪项景观/事物不属于该地区？", options: ["埃菲尔铁塔", "阿尔卑斯山滑雪", "威尼斯水城", "热带雨林探险"], correct: 3, hint: "热带雨林主要分布在赤道附近，欧洲西部没有热带雨林景观。" },
+            { text: "🌊 欧洲西部是指欧洲的西半部，其北、西、南三面濒临的海洋分别是？", options: ["北冰洋、太平洋、大西洋", "北冰洋、大西洋、印度洋", "北冰洋、大西洋、地中海", "北冰洋、太平洋、地中海"], correct: 2, hint: "欧洲西部北临北冰洋，西临大西洋，南临地中海，不临太平洋和印度洋。" },
+            { text: "🤝 欧盟是欧洲西部重要的区域性国际组织，下列说法错误的是？", options: ["使用统一货币欧元", "成员国之间人员可自由流动", "成员国之间货物可自由流通", "所有欧洲国家都是欧盟成员国"], correct: 3, hint: "欧盟只有20多个成员国，并不是所有欧洲国家都加入了欧盟，比如挪威、瑞士就不是。" }
+        ];
+
+        const originalImage = document.getElementById('originalImage');
+        const ironedImage = document.getElementById('ironedImage');
+        const whiteCover = document.getElementById('whiteCover');
+        const startScreenDiv = document.getElementById('startScreen');
+        const gameMainDiv = document.getElementById('gameMain');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const reviewBtn = document.getElementById('reviewBtn');
+        const quizModal = document.getElementById('quizModal');
+        const quizBox = document.getElementById('quizBox');
+        const questionText = document.getElementById('questionText');
+        const optionsDiv = document.getElementById('optionsContainer');
+        const toastDiv = document.getElementById('toastMessage');
+        const questionCounterSpan = document.getElementById('questionCounter');
+        const progressBadge = document.getElementById('progressBadge');
+
+        let ironingInProgress = false;
+        let gameActive = true;
+        let currentQIndex = 0;
+        let audioCtx = null;
+        const ironDuration = 1600;
+        let completedRegions = new Array(QUESTIONS.length).fill(false);
+
+        // 初始化音频
+        function initAudio() {
+            try {
+                window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            } catch (e) {
+                console.warn("当前浏览器不支持Web Audio，音效已关闭");
+            }
+        }
+
+        // 播放音效
+        function playSound(type) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const gainNode = audioCtx.createGain();
+            gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'correct') {
+                gainNode.gain.value = 0.5;
+                const o1 = audioCtx.createOscillator(); o1.type='square'; o1.frequency.value=660; o1.connect(gainNode); o1.start(now); o1.stop(now+0.2);
+                const o2 = audioCtx.createOscillator(); o2.type='square'; o2.frequency.value=880; o2.connect(gainNode); o2.start(now+0.1); o2.stop(now+0.3);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+            } else if (type === 'error') {
+                gainNode.gain.value = 0.5;
+                const o1 = audioCtx.createOscillator(); o1.type='sine'; o1.frequency.value=180; o1.connect(gainNode); o1.start(now); o1.stop(now+0.2);
+                const o2 = audioCtx.createOscillator(); o2.type='sine'; o2.frequency.value=120; o2.connect(gainNode); o2.start(now+0.1); o2.stop(now+0.3);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+            } else if (type === 'ironStart') {
+                gainNode.gain.value = 0.6;
+                const o1 = audioCtx.createOscillator(); o1.type='triangle'; o1.frequency.value=440; o1.connect(gainNode); o1.start(now); o1.stop(now+0.3);
+                const o2 = audioCtx.createOscillator(); o2.type='triangle'; o2.frequency.value=660; o2.connect(gainNode); o2.start(now+0.2); o2.stop(now+0.5);
+                const o3 = audioCtx.createOscillator(); o3.type='triangle'; o3.frequency.value=880; o3.connect(gainNode); o3.start(now+0.4); o3.stop(now+0.7);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.setValueAtTime(0.6, now+0.2);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now+0.8);
+            }
+        }
+
+        // 更新遮罩：答对N题，显示N/8
+        function updateCover(unlockCount) {
+            const total = QUESTIONS.length;
+            const showPercent = (unlockCount / total) * 100;
+            whiteCover.style.clipPath = `inset(${showPercent}% 0 0 0)`;
+        }
+
+        // 熨烫动画
+        function startIroning() {
+            ironingInProgress = true;
+            gameActive = false;
+            playSound('ironStart');
+            const overlay = document.getElementById('ironOverlay');
+            const icon = document.getElementById('ironIcon');
+            overlay.style.display = 'block';
+            const rect = originalImage.getBoundingClientRect();
+            const start = rect.left;
+            const end = rect.right - 180;
+            icon.style.top = (rect.top + rect.height/2 - 45) + 'px';
+            originalImage.style.transition = 'filter 1.6s ease';
+            originalImage.style.filter = 'brightness(1.2) contrast(1.1) saturate(1.2)';
+            const startT = performance.now();
+
+            function anim(t) {
+                const p = Math.min(1, (t - startT)/ironDuration);
+                icon.style.left = start + (end-start)*p + 'px';
+                if (p < 1) {
+                    requestAnimationFrame(anim);
+                } else {
+                    overlay.style.display = 'none';
+                    originalImage.style.opacity = 0;
+                    ironedImage.style.opacity = 1;
+                    toastDiv.innerHTML = "🎉 恭喜完成！<br>🏆 欧洲西部地理大师 🏆<br><br>点击【重新开始】可再玩一次";
+                    toastDiv.style.background = "#c97e3ad9";
+                    ironingInProgress = false;
+                }
+            }
+            requestAnimationFrame(anim);
+        }
+
+        // 检查全部完成
+        function checkAllDone() {
+            if (completedRegions.every(Boolean)) {
+                setTimeout(startIroning, 600);
+            }
+        }
+
+        // 答题
+        function onAnswer(idx) {
+            if (!gameActive || ironingInProgress) return;
+            const q = QUESTIONS[currentQIndex];
+            if (idx === q.correct) {
+                completedRegions[currentQIndex] = true;
+                playSound('correct');
+                const cnt = completedRegions.filter(Boolean).length;
+                progressBadge.textContent = `⭐ 拼豆进度: ${cnt}/${QUESTIONS.length}`;
+                toastDiv.textContent = "✅ 答对了！解锁1/8拼豆区域！";
+                updateCover(cnt);
+                if (currentQIndex +1 < QUESTIONS.length) {
+                    currentQIndex++;
+                    loadQuestion(currentQIndex);
+                }
+                checkAllDone();
+            } else {
+                playSound('error');
+                toastDiv.textContent = `❌ ${q.hint}`;
+            }
+        }
+
+        // 加载题目
+        function loadQuestion(idx) {
+            const q = QUESTIONS[idx];
+            questionText.textContent = q.text;
+            questionCounterSpan.textContent = `第${idx+1} / ${QUESTIONS.length}题`;
+            optionsDiv.innerHTML = '';
+            q.options.forEach((opt,i)=>{
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.textContent = `${String.fromCharCode(65+i)}. ${opt}`;
+                btn.onclick = ()=>onAnswer(i);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        // ✅ 重置游戏（重新开始）
+        function resetAndStart() {
+            currentQIndex = 0;
+            completedRegions.fill(false);
+            gameActive = true;
+            ironingInProgress = false;
+            updateCover(0);
+            originalImage.style.filter = 'brightness(1)';
+            originalImage.style.transition = '';
+            originalImage.style.opacity = 1;
+            ironedImage.style.opacity = 0;
+            toastDiv.textContent = "✨ 点击选项，用知识点亮铁塔！";
+            toastDiv.style.background = '';
+            progressBadge.textContent = `⭐ 拼豆进度: 0/${QUESTIONS.length}`;
+            loadQuestion(0);
+        }
+
+        // ✅ 题目查询（生成所有题目）
+        function showAllQuiz() {
+            let html = `<h3 style="text-align:center; color:#c2492d;">📖 欧洲西部 8道题目 + 答案</h3>`;
+            QUESTIONS.forEach((q,i)=>{
+                html += `
+                <div class="quiz-item">
+                    <h4>第${i+1}题：${q.text}</h4>
+                    ${q.options.map((opt,j)=>`<p>${j===q.correct?'✅':'🔹'} ${String.fromCharCode(65+j)}. ${opt}</p>`).join('')}
+                    <p style="color:#666; font-size:0.85rem;">💡 ${q.hint}</p>
+                </div>`;
+            });
+            html += `<div style="text-align:center;"><button class="close-btn" onclick="quizModal.style.display='none'">关闭</button></div>`;
+            quizBox.innerHTML = html;
+            quizModal.style.display = 'flex';
+        }
+
+        // 启动游戏
+        function launchGame() {
+            startScreenDiv.style.display = 'none';
+            gameMainDiv.style.display = 'block';
+            resetAndStart();
+        }
+
+        // 绑定按钮
+        startBtn.addEventListener('click', ()=>{ initAudio(); launchGame(); });
+        resetBtn.addEventListener('click', resetAndStart);
+        reviewBtn.addEventListener('click', showAllQuiz);
+    })();
+</script>
+</body>
+</html>
